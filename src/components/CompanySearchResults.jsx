@@ -1,37 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Container, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useParams } from 'react-router';
+import { useDispatch, useSelector } from "react-redux";
+import { searchJobsByCompany } from "../redux/jobsSlice";
 import Job from './Job';
-import { API_URL } from '../api';
 
 const CompanySearchResults = () => {
-    const [jobs, setJobs] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const { company } = useParams();
+    const { content: jobs, loading, error } = useSelector((state) => state.jobs);
+    const dispatch = useDispatch();
 
     useEffect(() => {
-        const getJobs = async () => {
-            setLoading(true);
-            setError(null);
-
-            try {
-                const response = await fetch(`${API_URL}?company=${encodeURIComponent(company)}`);
-                if (response.ok) {
-                    const { data } = await response.json();
-                    setJobs(data);
-                } else {
-                    setError('Errore nel caricamento delle offerte aziendali.');
-                }
-            } catch (err) {
-                setError('Errore di rete.');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        getJobs();
-    }, [company]);
+        dispatch(searchJobsByCompany(company));
+    }, [company, dispatch]);
 
     return (
         <Container>

@@ -1,34 +1,18 @@
 import { useState } from 'react';
 import { Container, Row, Col, Form, Spinner, Alert } from 'react-bootstrap';
+import { useDispatch, useSelector } from "react-redux";
+import { searchJobs } from "../redux/jobsSlice";
 import Job from './Job';
-import { API_URL } from '../api';
 
 const MainSearch = () => {
     const [query, setQuery] = useState('');
-    const [jobs, setJobs] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+    const { content: jobs, loading, error } = useSelector((state) => state.jobs);
+    const dispatch = useDispatch();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!query.trim()) return;
-
-        setLoading(true);
-        setError(null);
-
-        try {
-            const response = await fetch(`${API_URL}?search=${encodeURIComponent(query)}&limit=20`);
-            if (response.ok) {
-                const { data } = await response.json();
-                setJobs(data);
-            } else {
-                setError('Errore durante il recupero delle offerte di lavoro.');
-            }
-        } catch (err) {
-            setError('Errore di rete durante la ricerca.');
-        } finally {
-            setLoading(false);
-        }
+        dispatch(searchJobs(query));
     };
 
     return (
